@@ -163,3 +163,89 @@ One validation step of a mini-batch (of validation set).
 **Returns**
 
 Return a tuple of (loss, predictions).
+
+<br>
+
+## `dc.bi_train(mdl, train_loader, valid_loader, epochs, num_mdl=3, tolerance=3, verbose=False)`
+
+**[Deprecated] Will be deleted in the future.**
+
+Train models as binary classifiers.
+
+* mdl: model to be trained
+* train_loader: an instance of `torch.utils.data.DataLoader`. used to iterate training data
+* valid_loader: an instance of `torch.utils.data.DataLoader`. used to iterate validation data
+* epochs: max training epoch of training
+* num_mdl: the number of models to be stored in model queue
+* tolerance: when validation performance drops, how many time to tolerate it and continue training. this parameter is corresponding to early-stopping
+* verbose: if `True`, the detail of each step will print out
+
+**Returns**
+
+Return a tuple of `(ModelQ, mdl)`. `ModelQ` stored top-k models (designated by `num_mdl`) and `mdl` is the model when training stops (either by early-stopping or reaching max epoch).
+
+<br>
+
+## `dc.multi_train(mdl, train_loader, valid_loader, epochs, num_mdl=3, tolerance=3, verbose=False)`
+
+**[Deprecated] Will be deleted in the future.**
+
+Train models as multiple classifiers.
+
+* mdl: model to be trained
+* train_loader: an instance of `torch.utils.data.DataLoader`. used to iterate training data
+* valid_loader: an instance of `torch.utils.data.DataLoader`. used to iterate validation data
+* epochs: max training epoch of training
+* num_mdl: the number of models to be stored in model queue
+* tolerance: when validation performance drops, how many time to tolerate it and continue training
+* verbose: if `True`, the detail of each step will print out
+
+**Returns**
+
+Return a tuple of `(ModelQ, mdl)`. `ModelQ` stored top-k models (designated by `num_mdl`) and `mdl` is the model when training stops (either by early-stopping or reaching max epoch).
+
+<br>
+
+## `dc.train(model, loader_t, loader_v, epoch, k, t)`
+
+Train a DiCleave model.
+
+* model: model to be trained
+* loader_t: an instance of `torch.utils.data.DataLoader`. This is the data loader for training set
+* loader_v: an instance of `torch.utils.data.DataLoader`. This is the data loader for validation set
+* epoch: the number of maximum epoch during training
+* k: top-k model will be stored after training
+* t: a parameter that controls early-stopping. The value should be an integer. The higher the value, the training process has more tolerance to overfitting (in other words, more likely not to early-stopping)
+
+**Returns**
+
+Return an instance of `ModelQ`, which stores top-k models during training.
+
+<br>
+
+## `dc.evaluate(mdl, test_loader, returns=False)`
+
+Evaluate model on test set.
+
+* mdl: model to be evaluated. the `task `attribute of model must be given (neither "binary" or "multi")
+* test_loader: an instance of `torch.utils.data.DataLoader`. used to iterate test data
+* returns: wheather return the prediction of model
+
+**Returns**
+
+if `returns=True`, return raw predictions, labelling predictions and true labels in a three-tuple.
+
+<br>
+
+## `dc.predict(mode, model, dataloader)`
+
+Use trained DiCleave model to predict whether a given  pattern contains cleavage site in its middle.
+
+* mode: DiCleave mode, accept "3", "5" and "multi". The value "3" indicates that DiCleave assumes all cleavage patterns are from 3' arm of pre-miRNAs. By selecting value "multi", DiCleave will entry multiple classification mode
+* model: An instance of DiCleave. if mode is either "3" or "5", then model should be an instance of binary model, others model should be an instance of multiple classification model
+* dataloader: An instance of `torch.utils.data.DataLoader` which contains the patterns you want to predict
+
+**Returns**
+
+* raw_prediction_list: Raw output of DiCleave model
+* prediction_list: Label predicted by DiCleave
